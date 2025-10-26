@@ -1,6 +1,7 @@
 package com.jpmc.midascore.entity;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 @Entity
 public class UserRecord {
@@ -15,6 +16,13 @@ public class UserRecord {
     @Column(nullable = false)
     private float balance;
 
+    // Add relationships (optional but good for completeness)
+    @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL)
+    private List<TransactionRecord> sentTransactions;
+
+    @OneToMany(mappedBy = "recipient", cascade = CascadeType.ALL)
+    private List<TransactionRecord> receivedTransactions;
+
     protected UserRecord() {
     }
 
@@ -25,7 +33,7 @@ public class UserRecord {
 
     @Override
     public String toString() {
-        return String.format("User[id=%d, name='%s', balance='%f'", id, name, balance);
+        return String.format("User[id=%d, name='%s', balance='%f']", id, name, balance);
     }
 
     public Long getId() {
@@ -43,4 +51,8 @@ public class UserRecord {
     public void setBalance(float balance) {
         this.balance = balance;
     }
+
+    // Add getters for relationships
+    public List<TransactionRecord> getSentTransactions() { return sentTransactions; }
+    public List<TransactionRecord> getReceivedTransactions() { return receivedTransactions; }
 }

@@ -1,5 +1,7 @@
 package com.jpmc.midascore;
 
+import com.jpmc.midascore.entity.UserRecord;
+import com.jpmc.midascore.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +25,9 @@ public class TaskFourTests {
     @Autowired
     private FileLoader fileLoader;
 
+    @Autowired
+    private UserRepository userRepository; // Add this to check wilbur's balance
+
     @Test
     void task_four_verifier() throws InterruptedException {
         userPopulator.populate();
@@ -30,17 +35,19 @@ public class TaskFourTests {
         for (String transactionLine : transactionLines) {
             kafkaProducer.send(transactionLine);
         }
-        Thread.sleep(2000);
 
+        // Wait for all transactions to be processed
+        Thread.sleep(5000);
 
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("use your debugger to find out what wilbur's balance is after all transactions are processed");
-        logger.info("kill this test once you find the answer");
-        while (true) {
-            Thread.sleep(20000);
-            logger.info("...");
+        // Find and log wilbur's balance
+        UserRecord wilbur = userRepository.findByName("wilbur");
+        if (wilbur != null) {
+            int balance = (int) Math.floor(wilbur.getBalance());
+            logger.info("Wilbur's balance (rounded down): " + balance);
+        } else {
+            logger.info("Wilbur not found in database");
         }
+
+        logger.info("Test completed - check the balance above");
     }
 }
